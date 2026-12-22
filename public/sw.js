@@ -6,7 +6,7 @@ const CACHE = 'imposter-app';
 // browsers refuse a redirected response for a page load.
 const SHELL = [
   '/', '/styles.css', '/app.js', '/words.js', '/manifest.webmanifest',
-  '/fonts/bagel-fat-one.woff', '/fonts/gabarito.woff',
+  '/fonts/host-grotesk.woff',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
 ];
 const NETWORK_WAIT_MS = 3000;

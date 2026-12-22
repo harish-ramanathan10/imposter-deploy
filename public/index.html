@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Imposter</title>
 <meta name="description" content="The pass-the-phone party game. Everyone knows the word except the imposter.">
-<meta name="theme-color" content="#0f4033">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Imposter">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="preload" href="/fonts/bagel-fat-one.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="/fonts/gabarito.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/host-grotesk.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -47,7 +46,6 @@
         <button class="btn" type="submit">Add</button>
       </form>
       <div class="empty" id="playersEmpty">
-        <div class="lineup" id="emptyLineup" aria-hidden="true"></div>
         <p>Add at least 3 people. One of them will be lying.</p>
       </div>
       <ul class="players" id="playerList"></ul>
@@ -60,9 +58,9 @@
       </div>
       <div class="sets" id="setList"></div>
       <form class="maker" id="makerForm" autocomplete="off">
-        <label for="makerInput">Make your own set with AI</label>
+        <label class="sr" for="makerInput">Theme for a new AI set</label>
         <div class="field-row">
-          <input id="makerInput" type="text" maxlength="60" placeholder="80s movies, dinosaurs…"
+          <input id="makerInput" type="text" maxlength="60" placeholder="Any theme, made by AI"
             autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go">
           <button class="btn" type="submit" id="makerBtn">Make</button>
         </div>
@@ -70,11 +68,11 @@
       </form>
     </section>
 
-    <section aria-labelledby="impTitle">
-      <div class="section-head"><h2 id="impTitle">Imposters</h2></div>
+    <section class="imposters" aria-labelledby="impTitle">
+      <div><h2 id="impTitle">Imposters</h2><span class="count" id="impOf"></span></div>
       <div class="stepper">
         <button class="step" id="impDown" aria-label="Fewer imposters">−</button>
-        <div class="step-value" aria-live="polite"><strong id="impCount">1</strong><span id="impOf"></span></div>
+        <strong id="impCount" aria-live="polite">1</strong>
         <button class="step" id="impUp" aria-label="More imposters">+</button>
       </div>
     </section>
@@ -94,7 +92,6 @@
       <span class="card-inner">
         <span class="face front" id="cardFront">
           <span class="fill" aria-hidden="true"></span>
-          <span class="card-face" id="cardFace" aria-hidden="true"></span>
           <span class="card-name" id="cardName"></span>
           <span class="card-hint" id="cardHint">Press and hold to see your card</span>
         </span>
@@ -112,7 +109,6 @@
     <button class="btn small quiet" data-end>End round</button>
   </header>
   <div class="stage column">
-    <div class="talk-face" id="talkFace" aria-hidden="true"></div>
     <h2 class="headline" id="talkName"></h2>
     <p class="lead">Ask anyone a question about the word, then keep going around. When you’re ready, vote out loud.</p>
     <p class="chip" id="talkSets"></p>
@@ -142,7 +138,7 @@
 <dialog id="settings" aria-labelledby="settingsTitle">
   <h2 id="settingsTitle">Settings</h2>
   <div class="setting">
-    <span id="themeLabel">Table</span>
+    <span id="themeLabel">Appearance</span>
     <div class="segmented" role="group" aria-labelledby="themeLabel">
       <button data-theme-choice="dark">Dark</button>
       <button data-theme-choice="light">Light</button>

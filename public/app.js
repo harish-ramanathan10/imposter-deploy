@@ -21,7 +21,7 @@ const freshState = () => ({
   customSets: {},       // key -> { name, words }
   imposters: 1,
   used: {},             // set key -> words already played
-  theme: 'dark',
+  theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   installDismissed: false,
   round: null,          // see startRound()
 });
@@ -83,39 +83,7 @@ function save() {
 const getSet = (key) => BUILTIN_SETS[key] || state.customSets[key];
 const maxImposters = () => Math.max(1, state.players.length - 2);
 
-// ------------------------------------------------------------
-// Faces: every player is a shape with eyes. Imposters wear a mask.
-// ------------------------------------------------------------
-const TINTS = ['#ffa8c5', '#ffd84d', '#8ccbff', '#b9e769', '#c9b6ff', '#ffab66', '#7fe0c3'];
-const SHAPES = [
-  '<circle cx="50" cy="50" r="44"/>',
-  '<rect x="8" y="8" width="84" height="84" rx="24"/>',
-  '<path d="M50 12 88 84H12Z" stroke-width="16"/>',
-  '<path d="M50 6a18 18 0 0 1 29 12 18 18 0 0 1 12 29 18 18 0 0 1-9 31 18 18 0 0 1-27 13 18 18 0 0 1-31-8A18 18 0 0 1 9 55 18 18 0 0 1 18 23 18 18 0 0 1 50 6Z"/>',
-  '<path d="M8 92V48a42 42 0 0 1 84 0v44Z"/>',
-  '<path d="M50 10 90 50 50 90 10 50Z" stroke-width="14"/>',
-];
-const tint = (look) => TINTS[look % TINTS.length];
-
-function face(look, masked = false) {
-  const shape = look % SHAPES.length;
-  const y = shape === 2 ? 60 : 47;
-  const glance = masked ? 4.5 : 0;
-  const eye = (x) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="9.5" fill="#fff"/><circle cx="${x + glance}" cy="${y + 1}" r="4.4" fill="#0a2e25"/>`;
-  const mask = masked
-    ? `<path d="M20 ${y - 13}Q35 ${y - 19} 50 ${y - 11}Q65 ${y - 19} 80 ${y - 13}Q84 ${y + 13} 66 ${y + 14}Q55 ${y + 14} 50 ${y + 5}Q45 ${y + 14} 34 ${y + 14}Q16 ${y + 13} 20 ${y - 13}Z" fill="#0a2e25"/>`
-    : '';
-  const mouth = masked ? `M43 ${y + 23}Q54 ${y + 26} 60 ${y + 19}` : `M42 ${y + 19}Q50 ${y + 26} 58 ${y + 19}`;
-  const c = tint(look);
-  return `<svg class="face-svg" viewBox="0 0 100 100"><g fill="${c}" stroke="${c}" stroke-width="0" stroke-linejoin="round">${SHAPES[shape]}</g>${mask}${eye(37)}${eye(63)}<path d="${mouth}" fill="none" stroke="#0a2e25" stroke-width="4" stroke-linecap="round"/></svg>`;
-}
-
 const ICONS = {
-  geography: '<path d="M2 26 12 9l7 11 4-6 9 12Z"/><circle cx="25" cy="7" r="3"/>',
-  media: '<rect x="3" y="9" width="28" height="19" rx="4"/><path d="m11 3 6 6 6-6M14 14.500v8l7-4Z"/>',
-  sports: '<circle cx="17" cy="17" r="13"/><path d="M17 4v26M4 17h26M8 7.500c5 5 5 14 0 19M26 7.500c-5 5-5 14 0 19"/>',
-  games: '<rect x="5" y="5" width="24" height="24" rx="6"/><path d="M12 12h.01M22 12h.01M17 17h.01M12 22h.01M22 22h.01" stroke-width="4"/>',
-  custom: '<path d="M6 28l2-7L23 6l5 5-15 15ZM19 10l5 5"/>',
   x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>',
   tick: '<svg viewBox="0 0 16 16"><path d="M3 8.500 6.500 12 13 4.500"/></svg>',
 };
@@ -160,7 +128,7 @@ function applyTheme() {
   const caught = state.round?.phase === 'result';
   document.body.classList.toggle('caught', caught);
   document.querySelector('meta[name="theme-color"]').content =
-    caught ? '#f2452d' : state.theme === 'light' ? '#d6ecdf' : '#0f4033';
+    caught ? '#ff5c35' : state.theme === 'light' ? '#ffffff' : '#101114';
 }
 
 // ------------------------------------------------------------
@@ -179,8 +147,6 @@ function render() {
 }
 
 // ---- Setup ----
-$('emptyLineup').innerHTML = [0, 1, 2, 3, 4].map((i) => face(i, i === 3)).join('');
-
 function renderSetup() {
   renderPlayers();
   renderSets();
@@ -192,7 +158,7 @@ function renderPlayers() {
   $('playerCount').textContent = n ? String(n) : '';
   $('playersEmpty').hidden = n > 0;
   $('playerList').innerHTML = state.players.map((p, i) => `
-    <li class="player">${face(p.look)}<span>${esc(p.name)}</span>
+    <li class="player"><span>${esc(p.name)}</span>
       <button class="x" data-remove-player="${i}" aria-label="Remove ${esc(p.name)}">${ICONS.x}</button></li>`).join('');
   renderImposters();
 }
@@ -221,10 +187,9 @@ function renderSets() {
     const custom = !BUILTIN_SETS[key];
     return `<div class="set${custom ? ' custom' : ''}">
       <button class="set-pick" data-set="${esc(key)}" aria-pressed="${state.picked.includes(key)}">
-        <svg viewBox="0 0 34 34" aria-hidden="true">${ICONS[custom ? 'custom' : key]}</svg>
-        <span><span class="set-name">${esc(set.name)}</span><span class="set-size">${set.words.length} words</span></span>
+        <span class="tick" aria-hidden="true">${ICONS.tick}</span>
+        <span class="set-name">${esc(set.name)}</span><span class="set-size">${set.words.length} words</span>
       </button>
-      <span class="tick" aria-hidden="true">${ICONS.tick}</span>
       ${custom ? `<button class="x" data-remove-set="${esc(key)}" aria-label="Delete ${esc(set.name)}">${ICONS.x}</button>` : ''}
     </div>`;
   }).join('');
@@ -494,10 +459,8 @@ function renderDeal() {
   const { cards, turn } = state.round;
   const player = cards[turn];
   $('dealTurn').textContent = `Card ${turn + 1} of ${cards.length}`;
-  $('cardFront').style.setProperty('--tint', tint(player.look));
-  $('cardFace').innerHTML = face(player.look);
   $('cardName').textContent = player.name;
-  fitText($('cardName'), 44, 1.05 * 2);
+  fitText($('cardName'), 56, 2.1);
   closeCard();
   renderPassButton();
 }
@@ -577,7 +540,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) close
 // ---- Talk ----
 function renderTalk() {
   const { cards, starter, setsInPlay } = state.round;
-  $('talkFace').innerHTML = face(cards[starter].look);
   $('talkName').textContent = `${cards[starter].name} goes first`;
   $('talkSets').textContent = `${setsInPlay.length > 1 ? 'Sets' : 'Set'} in play: ${setsInPlay.join(', ')}`;
   $('revealLabel').textContent = `Hold to reveal the imposter${cards.filter((c) => c.imposter).length > 1 ? 's' : ''}`;
@@ -603,7 +565,7 @@ function renderResult() {
   const guilty = cards.filter((c) => c.imposter);
   $('resultLead').textContent = guilty.length > 1 ? 'The imposters were' : 'The imposter was';
   $('culprits').classList.toggle('many', guilty.length > 1);
-  $('culprits').innerHTML = guilty.map((c) => `<li>${face(c.look, true)}${esc(c.name)}</li>`).join('');
+  $('culprits').innerHTML = guilty.map((c) => `<li>${esc(c.name)}</li>`).join('');
   $('resultWord').textContent = word;
   $('resultSet').textContent = `from ${setName}`;
 }
