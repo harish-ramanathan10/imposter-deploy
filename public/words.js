@@ -1,0 +1,63 @@
+// Built-in word sets. Keep every entry unique within its set.
+export const BUILTIN_SETS = {
+  geography: {
+    name: "Geography",
+    words: [
+      "Eiffel Tower", "Mount Everest", "Sahara Desert", "Great Wall of China", "Amazon Rainforest",
+      "Niagara Falls", "Grand Canyon", "Statue of Liberty", "Pyramids of Giza", "Great Barrier Reef",
+      "Mount Fuji", "Times Square", "Venice Canals", "Sydney Opera House", "Big Ben",
+      "Colosseum", "Taj Mahal", "Golden Gate Bridge", "Antarctica", "Dead Sea",
+      "Yellowstone", "Loch Ness", "Mount Kilimanjaro", "Victoria Falls", "Bermuda Triangle",
+      "Death Valley", "Hawaii", "Iceland", "Hollywood Sign", "Mississippi River",
+      "Lake Tahoe", "Mount Rushmore", "Stonehenge", "Christ the Redeemer", "Easter Island",
+      "Las Vegas Strip", "Central Park", "Alps", "Galapagos Islands", "Nile River",
+      "Tokyo Tower", "Burj Khalifa", "Leaning Tower of Pisa", "Machu Picchu", "Panama Canal",
+      "North Pole", "South Pole", "Mount Vesuvius", "Mount Etna", "Red Sea",
+    ],
+  },
+  media: {
+    name: "Media",
+    words: [
+      "Avengers", "Star Wars", "Harry Potter", "SpongeBob SquarePants", "The Simpsons",
+      "Toy Story", "Frozen", "Spider-Man", "Batman", "Jurassic Park",
+      "The Office", "Friends", "Stranger Things", "Game of Thrones", "Breaking Bad",
+      "Squid Game", "The Lion King", "Shrek", "Finding Nemo", "Minions",
+      "Pokemon", "Mickey Mouse", "Tom and Jerry", "Looney Tunes", "Star Trek",
+      "Lord of the Rings", "Pirates of the Caribbean", "Fast and Furious", "Mission Impossible", "Iron Man",
+      "Captain America", "Wonder Woman", "Superman", "The Hunger Games", "Twilight",
+      "Titanic", "Jaws", "E.T.", "Back to the Future", "Indiana Jones",
+      "The Matrix", "Rocky", "Home Alone", "Despicable Me", "Wizard of Oz",
+      "Peppa Pig", "Paw Patrol", "The Incredibles", "Barbie", "Inside Out",
+    ],
+  },
+  sports: {
+    name: "Sports",
+    words: [
+      "Soccer", "Basketball", "Tennis", "Baseball", "American Football",
+      "Golf", "Swimming", "Boxing", "Volleyball", "Cricket",
+      "Ice Hockey", "Rugby", "Table Tennis", "Badminton", "Skateboarding",
+      "Surfing", "Skiing", "Snowboarding", "Marathon Running", "Gymnastics",
+      "Wrestling", "Karate", "Cycling", "Bowling", "Archery",
+      "Fencing", "Rowing", "Sumo Wrestling", "Formula 1", "NBA Finals",
+      "Super Bowl", "World Cup", "Olympics", "Wimbledon", "Tour de France",
+      "Triathlon", "Figure Skating", "Rock Climbing", "Horse Racing", "Darts",
+      "Pool", "Curling", "Lacrosse", "Water Polo", "Dodgeball",
+      "Handball", "Sailing", "Weightlifting", "Track and Field", "Esports",
+    ],
+  },
+  games: {
+    name: "Games",
+    words: [
+      "Minecraft", "Fortnite", "Roblox", "Among Us", "Chess",
+      "Monopoly", "Uno", "Mario Kart", "Call of Duty", "The Sims",
+      "Grand Theft Auto", "Tetris", "Candy Crush", "Animal Crossing", "Pac-Man",
+      "Super Mario", "Sonic the Hedgehog", "Zelda", "Pokemon Go", "FIFA",
+      "League of Legends", "Valorant", "Apex Legends", "Overwatch", "Rocket League",
+      "Minesweeper", "Solitaire", "Checkers", "Scrabble", "Jenga",
+      "Hide and Seek", "Tag", "Charades", "Twister", "Connect Four",
+      "Battleship", "Clue", "Trivial Pursuit", "Dungeons and Dragons", "Cards Against Humanity",
+      "Wordle", "Sudoku", "Tic Tac Toe", "Hangman", "Musical Chairs",
+      "Simon Says", "Red Light Green Light", "Rock Paper Scissors", "Truth or Dare", "Capture the Flag",
+    ],
+  },
+};
