@@ -1,6 +1,10 @@
 @font-face{font-family:"Host Grotesk";src:url("/fonts/host-grotesk.woff") format("woff");font-weight:300 800;font-display:swap}
 
-/* Black, white and one hairline. Colour appears once: when the imposter is revealed. */
+/*
+  Shared layout, and the Minimal style: black, white and one hairline, with
+  colour only when the imposter is revealed. The other styles in /themes
+  build on this file and change looks and motion only, never wording.
+*/
 :root{
   --bg:#fff;
   --text:#101114;
@@ -19,6 +23,8 @@ html[data-theme="dark"]{
   color-scheme:dark;
 }
 
+html.caught{--bg:var(--flame);--text:#101114;--muted:#101114;color-scheme:light}
+
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -34,6 +40,7 @@ input{-webkit-user-select:text;user-select:text}
 ul{list-style:none}
 svg{display:block}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:6px}
+.wallpaper,.face-svg,.set-icon,.art,.card-art{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Frame */
@@ -95,7 +102,7 @@ input::placeholder{color:var(--muted);opacity:1}
 
 .imposters{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .stepper{display:flex;align-items:center;gap:4px}
-.stepper strong{min-width:44px;text-align:center;font-size:1.875rem;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stepper strong{display:inline-block;min-width:44px;text-align:center;font-size:1.875rem;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .step{width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:1.375rem;line-height:1}
 .step:disabled{color:var(--muted);opacity:.5;cursor:default}
 
@@ -138,16 +145,37 @@ input::placeholder{color:var(--muted);opacity:1}
 .hold.holding .fill{transform:scaleX(1)}
 .hold span:last-child{position:relative}
 
-/* Result: the one moment of colour */
-body.caught{background:var(--flame)}
-.result{color:#101114}
+/* Result */
 .stage .lead+.culprits{margin-top:-14px}
 .culprits{max-width:100%}
 .culprits li{font-size:4rem;font-weight:600;letter-spacing:-.05em;line-height:1;overflow-wrap:anywhere}
 .culprits.many li{font-size:2.5rem;line-height:1.1}
 .answer{margin-top:20px;font-size:1.125rem}
 .answer-word{font-size:2rem;font-weight:600;letter-spacing:-.035em;line-height:1.15;overflow-wrap:break-word}
-.result .btn:not(.outline){background:#101114;color:#fff}
+html.caught .btn:not(.outline){background:#101114;color:#fff}
+
+/* Style picker: each swatch is a tiny drawing of its style */
+.styles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.styles button{font-size:.9375rem;color:var(--muted);text-align:center}
+.styles button[aria-pressed="true"]{color:var(--text);font-weight:600}
+.swatch{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;height:92px;padding:9px;margin-bottom:8px;border-radius:18px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(128,134,146,.35)}
+.styles button[aria-pressed="true"] .swatch{outline:2.5px solid var(--text);outline-offset:3px}
+.swatch i{display:block;height:9px;border-radius:5px}
+.swatch i:first-child{margin-bottom:auto}
+.swatch.playful{background:#0f4033}
+.swatch.playful i{background:#ffd84d;height:15px}
+.swatch.playful i:first-child{background:#ffa8c5;width:26px;height:26px;border-radius:50%}
+.swatch.balanced{background:#e9edfb}
+.swatch.balanced i{background:#c3d1fb}
+.swatch.balanced i:first-child{background:#3a5ba9;width:26px;height:26px;border-radius:9px;transform:rotate(18deg)}
+.swatch.balanced i:last-child{background:#3a5ba9;height:13px;border-radius:7px}
+.swatch.minimal{background:#fff}
+.swatch.minimal i{background:#dfe1e6;height:2px}
+.swatch.minimal i:first-child{background:#101114;width:24px;height:7px;border-radius:2px;margin-top:4px}
+.swatch.minimal i:last-child{background:#101114;height:13px;border-radius:7px;margin-top:3px}
+.swatch.modern{background:radial-gradient(circle at 85% 12%,#ff9a62,transparent 55%),radial-gradient(circle at 10% 90%,#12c9b5,transparent 60%),#1457d9}
+.swatch.modern i{background:rgba(255,255,255,.32);height:13px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.swatch.modern i:first-child{width:26px;height:26px;border-radius:50%}
 
 /* Dialogs and toast */
 dialog{
@@ -182,4 +210,17 @@ dialog>.btn.big{margin-top:24px}
   .headline{font-size:2.625rem}
   .culprits li{font-size:2.75rem}
 }
-@media (prefers-reduced-motion:reduce){.card-inner,.toast{transition:none}}
+/* Motion */
+.screen:not([hidden]){animation:arrive .25s ease-out}
+.new{animation:arrive .25s ease-out}
+.bump{animation:bump .2s ease-out}
+.culprits li{animation:arrive .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*90ms + .05s) backwards}
+.tick,.set-pick{transition:background-color .15s,color .15s}
+dialog[open]{animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}}
+@keyframes bump{from{opacity:.2;transform:translateY(5px)}}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .holding .fill{transition-duration:var(--hold,650ms)!important}
+}

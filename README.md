@@ -7,9 +7,15 @@ Plain HTML, CSS and JavaScript on Cloudflare Pages, with no build step.
 | Path | What it is |
 | --- | --- |
 | `public/app.js` | The game: setup, dealing, talking, result, saving |
+| `public/styles.css` | Layout, and the Minimal style |
+| `public/themes/` | The Playful, Balanced and Modern styles |
 | `public/words.js` | Built-in word sets |
 | `public/sw.js` | Offline support |
 | `functions/api/generate-set.js` | Makes AI word sets with Gemini |
+
+## Styles
+
+Players choose Playful, Balanced, Minimal or Modern in Settings, each in dark or light. All four share the same page and wording; a style only changes CSS. To add one, create a file in `public/themes/`, link it in `index.html`, add a button to the picker there, and add its name to `STYLES` in `app.js`, the check in the `index.html` head script, and `SHELL` in `sw.js`.
 
 ## Cloudflare settings
 

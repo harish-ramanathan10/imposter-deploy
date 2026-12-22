@@ -5,8 +5,8 @@ const CACHE = 'imposter-app';
 // '/' rather than '/index.html': Cloudflare Pages redirects the latter, and
 // browsers refuse a redirected response for a page load.
 const SHELL = [
-  '/', '/styles.css', '/app.js', '/words.js', '/manifest.webmanifest',
-  '/fonts/host-grotesk.woff',
+  '/', '/styles.css', '/themes/playful.css', '/themes/balanced.css', '/themes/modern.css', '/app.js', '/words.js', '/manifest.webmanifest',
+  '/fonts/host-grotesk.woff', '/fonts/google-sans-flex.woff', '/fonts/bagel-fat-one.woff', '/fonts/gabarito.woff',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png',
 ];
 const NETWORK_WAIT_MS = 3000;

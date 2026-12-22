@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-style="balanced" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,10 +12,22 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="preload" href="/fonts/host-grotesk.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/themes/playful.css">
+<link rel="stylesheet" href="/themes/balanced.css">
+<link rel="stylesheet" href="/themes/modern.css">
+<script>
+  // Set the saved look before the first paint. app.js checks these values properly.
+  (function (d) {
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem('imposter-save')) || {}; } catch (e) {}
+    if (/^(playful|balanced|minimal|modern)$/.test(s.style)) d.style = s.style;
+    d.theme = s.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  })(document.documentElement.dataset);
+</script>
 </head>
 <body>
+<div class="wallpaper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <!-- Setup: players, sets and imposters on one page, all remembered -->
 <main class="screen" id="screen-setup">
@@ -92,6 +104,7 @@
       <span class="card-inner">
         <span class="face front" id="cardFront">
           <span class="fill" aria-hidden="true"></span>
+          <span class="card-art" id="cardArt" aria-hidden="true"></span>
           <span class="card-name" id="cardName"></span>
           <span class="card-hint" id="cardHint">Press and hold to see your card</span>
         </span>
@@ -109,6 +122,7 @@
     <button class="btn small quiet" data-end>End round</button>
   </header>
   <div class="stage column">
+    <div class="art" id="talkArt" aria-hidden="true"></div>
     <h2 class="headline" id="talkName"></h2>
     <p class="lead">Ask anyone a question about the word, then keep going around. When you’re ready, vote out loud.</p>
     <p class="chip" id="talkSets"></p>
@@ -137,6 +151,12 @@
 
 <dialog id="settings" aria-labelledby="settingsTitle">
   <h2 id="settingsTitle">Settings</h2>
+  <div class="styles" role="group" aria-label="Style">
+    <button data-style-choice="playful"><span class="swatch playful" aria-hidden="true"><i></i><i></i><i></i></span>Playful</button>
+    <button data-style-choice="balanced"><span class="swatch balanced" aria-hidden="true"><i></i><i></i><i></i></span>Balanced</button>
+    <button data-style-choice="minimal"><span class="swatch minimal" aria-hidden="true"><i></i><i></i><i></i></span>Minimal</button>
+    <button data-style-choice="modern"><span class="swatch modern" aria-hidden="true"><i></i><i></i><i></i></span>Modern</button>
+  </div>
   <div class="setting">
     <span id="themeLabel">Appearance</span>
     <div class="segmented" role="group" aria-labelledby="themeLabel">
