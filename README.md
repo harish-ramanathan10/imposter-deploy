@@ -9,6 +9,7 @@ Plain HTML, CSS and JavaScript on Cloudflare Pages, with no build step.
 | `public/app.js` | The game: setup, dealing, talking, result, saving |
 | `public/styles.css` | Layout, and the Minimal style |
 | `public/themes/` | The Playful, Balanced and Modern styles |
+| `public/glass.js` | Bends the background through the Modern style's glass |
 | `public/words.js` | Built-in word sets |
 | `public/sw.js` | Offline support |
 | `functions/api/generate-set.js` | Makes AI word sets with Gemini |
