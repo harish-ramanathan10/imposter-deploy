@@ -173,9 +173,9 @@ html.caught .btn:not(.outline){background:#101114;color:#fff}
 .swatch.minimal i{background:#dfe1e6;height:2px}
 .swatch.minimal i:first-child{background:#101114;width:24px;height:7px;border-radius:2px;margin-top:4px}
 .swatch.minimal i:last-child{background:#101114;height:13px;border-radius:7px;margin-top:3px}
-.swatch.modern{background:radial-gradient(circle at 85% 12%,#ff9a62,transparent 55%),radial-gradient(circle at 10% 90%,#12c9b5,transparent 60%),#1457d9}
-.swatch.modern i{background:rgba(255,255,255,.32);height:13px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
-.swatch.modern i:first-child{width:26px;height:26px;border-radius:50%}
+.swatch.modern{background:radial-gradient(circle at 78% 22%,#ff5a5f 0 25px,transparent 26px),radial-gradient(circle at 18% 84%,#2f6bff 0 33px,transparent 34px),#e9ebf2}
+.swatch.modern i{background:rgba(255,255,255,.5);height:14px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85)}
+.swatch.modern i:first-child{width:24px;height:24px;border-radius:50%}
 
 /* Dialogs and toast */
 dialog{

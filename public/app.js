@@ -1,4 +1,5 @@
 import { BUILTIN_SETS } from './words.js';
+import { setLenses } from './glass.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -22,6 +23,7 @@ const freshState = () => ({
   customSets: {},       // key -> { name, words }
   imposters: 1,
   used: {},             // set key -> words already played
+  waits: { imposter: [], starter: [], set: [] },   // see pickFairly()
   style: 'balanced',
   theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
   installDismissed: false,
@@ -64,6 +66,12 @@ function loadState() {
   if (Number.isInteger(saved.imposters) && saved.imposters > 0) state.imposters = saved.imposters;
   for (const [key, words] of Object.entries(isObject(saved.used) ? saved.used : {})) state.used[key] = strings(words);
   if (saved.theme === 'light' || saved.theme === 'dark') state.theme = saved.theme;
+  for (const kind of Object.keys(state.waits)) {
+    const list = saved.waits?.[kind];
+    if (Array.isArray(list)) {
+      state.waits[kind] = list.filter((w) => Array.isArray(w) && typeof w[0] === 'string' && Number.isFinite(w[1]) && w[1] > 0);
+    }
+  }
   if (STYLES.includes(saved.style)) state.style = saved.style;
   state.installDismissed = saved.installDismissed === true;
   state.round = validRound(saved.round);
@@ -159,6 +167,8 @@ function applyTheme() {
   const root = document.documentElement;
   root.dataset.style = state.style;
   root.dataset.theme = state.theme;
+  root.dataset.phase = state.round?.phase ?? 'setup';
+  setLenses(state.style === 'modern');
   root.classList.toggle('caught', state.round?.phase === 'result');
   for (const b of document.querySelectorAll('[data-style-choice]')) {
     b.setAttribute('aria-pressed', b.dataset.styleChoice === state.style);
@@ -407,21 +417,37 @@ async function requestWords(phrase) {
 // ------------------------------------------------------------
 // A round
 // ------------------------------------------------------------
-const randomInt = (n) => Math.floor(Math.random() * n);
+const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+const randomInt = (n) => Math.floor(random() * n);
 
-function shuffled(list) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
+// Pure chance feels rigged: with five players, someone is the imposter twice in a row
+// one time in five. So each pick leans towards whoever has waited longest. It never
+// rules anyone out, or "it was me last time" would become proof of innocence.
+//
+// `waits` holds [name, picks since their last turn] pairs, and is updated in place.
+function pickFairly(waits, names, count) {
+  const since = new Map(waits);
+  const usualWait = names.length / count;
+  const pool = names.map((name) => ({
+    name,
+    weight: Math.min(2.5, Math.max(0.25, (since.get(name) ?? usualWait) / usualWait)),
+  }));
+  const chosen = [];
+  while (chosen.length < count) {
+    let at = random() * pool.reduce((sum, p) => sum + p.weight, 0);
+    let i = 0;
+    while (i < pool.length - 1 && (at -= pool[i].weight) >= 0) i++;
+    chosen.push(pool.splice(i, 1)[0].name);
   }
-  return a;
+  const next = names.map((name) => [name, chosen.includes(name) ? 1 : (since.get(name) ?? usualWait) + 1]);
+  waits.splice(0, waits.length, ...next);
+  return chosen;
 }
 
 // Choose the set first, then a word from it. That way we always know which set
 // the word came from, and a big set does not crowd out a small one.
 function drawWord() {
-  const key = state.picked[randomInt(state.picked.length)];
+  const [key] = pickFairly(state.waits.set, state.picked, 1);
   const set = getSet(key);
   let used = state.used[key] ?? [];
   let left = set.words.filter((w) => !used.includes(w));
@@ -444,16 +470,18 @@ function startRound() {
   }
   const { word, setName } = drawWord();
   const count = Math.min(state.imposters, maxImposters());
-  const chosen = new Set(shuffled(state.players.keys()).slice(0, count));
+  const names = state.players.map((p) => p.name);
+  const guilty = pickFairly(state.waits.imposter, names, count);
+  const [starter] = pickFairly(state.waits.starter, names, 1);
   state.round = {
     phase: 'deal',
     word,
     setName,
     setsInPlay: state.picked.map((k) => getSet(k).name),
-    cards: state.players.map((p, i) => ({ name: p.name, look: p.look, imposter: chosen.has(i) })),
+    cards: state.players.map((p) => ({ name: p.name, look: p.look, imposter: guilty.includes(p.name) })),
     turn: 0,
     seen: false,          // has the current player looked at their card?
-    starter: randomInt(state.players.length),
+    starter: names.indexOf(starter),
     talkStarted: null,
   };
   save();
@@ -493,6 +521,10 @@ function onHold(el, done) {
     if (!e.isPrimary || e.button !== 0 || timer || el.classList.contains('open')) return;
     // Keep the hold alive if the finger drifts off the edge
     try { el.setPointerCapture(e.pointerId); } catch { /* not essential */ }
+    // Where the finger is, for styles that light up from there
+    const box = el.getBoundingClientRect();
+    el.style.setProperty('--x', `${e.clientX - box.left}px`);
+    el.style.setProperty('--y', `${e.clientY - box.top}px`);
     el.classList.add('holding');
     timer = setTimeout(() => { cancel(); done(); }, HOLD_MS);
   });
